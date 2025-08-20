@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة العيادة الطبية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* التصميم العام بالنمط المصري */
+        :root {
+            --primary: #2a7de1;
+            --primary-dark: #1c5bb8;
+            --secondary: #4fb0ae;
+            --accent: #ff6b35;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --white: #ffffff;
+            --black: #212529;
+            
+            --bg-color: var(--white);
+            --text-color: var(--black);
+            --card-bg: var(--white);
+            --border-color: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --bg-color: #121212;
+            --text-color: #e6e6e6;
+            --card-bg: #1e1e1e;
+            --border-color: #2d2d2d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: var(--transition);
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* التخطيط */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            right: 0;
+            top: 0;
+            padding-top: var(--header-height);
+            overflow-y: auto;
+            z-index: 100;
+            transform: translateX(0);
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(100%);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 1rem 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 0.8rem 1.5rem;
+            border-right: 4px solid transparent;
+        }
+
+        .sidebar-menu a:hover, 
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-right-color: white;
+        }
+
+        .sidebar-menu i {
+            margin-left: 0.8rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 1rem;
+            padding-top: calc(var(--header-height) + 1rem);
+        }
+
+        .main-content.expanded {
+            margin-right: 0;
+        }
+
+        /* الهيدر */
+        .header {
+            height: var(--header-height);
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1.5rem;
+            position: fixed;
+            top: 0;
+            right: var(--sidebar-width);
+            left: 0;
+            z-index: 99;
+        }
+
+        .header.expanded {
+            right: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            margin-left: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-color);
+            margin-left: 1rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 0.5rem;
+            font-weight: bold;
+        }
+
+        /* محتوى الصفحة */
+        .page-title {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* الكروت */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* إحصائيات Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-left: 1rem;
+            color: white;
+        }
+
+        .stat-info h4 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            margin: 0;
+        }
+
+        /* الجداول */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--light-gray);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+
+        /* النماذج */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 125, 225, 0.2);
+        }
+
+        /* الأزرار */
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            color: var(--text-color);
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            background-color: transparent;
+            border: 1px solid transparent;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            color: white;
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-success {
+            color: white;
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+
+        .btn-danger {
+            color: white;
+            background-color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-warning {
+            color: var(--black);
+            background-color: var(--warning);
+            border-color: var(--warning);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform: translateY(-50px);
+            transition: var(--transition);
+        }
+
+        .modal-backdrop.show .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-start;
+            gap: 0.5rem;
+        }
+
+        /* صفحة Login */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .login-body {
+            padding: 2rem;
+        }
+
+        .login-footer {
+            padding: 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            color: var(--gray);
+        }
+
+        /* التقويم */
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day {
+            height: 80px;
+            border: 1px solid var(--border-color);
+            padding: 5px;
+            overflow-y: auto;
+            cursor: pointer;
+        }
+
+        .calendar-day:hover {
+            background: var(--light);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .calendar-day.today {
+            background: var(--primary);
+            color: white;
+        }
+
+        .appointment-badge {
+            background: var(--info);
+            color: white;
+            border-radius: 3px;
+            padding: 1px 3px;
+            font-size: 0.7rem;
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(100%);
+            }
+            
+            .sidebar.collapsed {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .main-content.expanded {
+                margin-right: 0;
+            }
+            
+            .header {
+                right: 0;
+            }
+            
+            .header.expanded {
+                right: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-left .search-box {
+                display: none;
+            }
+        }
+
+        /* Utility Classes */
+        .d-none {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .mb-0 {
+            margin-bottom: 0;
+        }
+
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+
+        .mr-auto {
+            margin-right: auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.4em;
+            font-size: 75%;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
+        .badge-success {
+            color: #fff;
+            background-color: var(--success);
+        }
+
+        .badge-warning {
+            color: var(--black);
+            background-color: var(--warning);
+        }
+
+        .badge-danger {
+            color: #fff;
+            background-color: var(--danger);
+        }
+
+        .egypt-theme {
+            border-top: 3px solid var(--accent);
+        }
+
+        .clinic-name {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-container {
+            position: relative;
+            margin-left: 1rem;
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            width: 300px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: var(--light);
+        }
+
+        .dropdown-header {
+            padding: 0.75rem 1rem;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary);
+            background: var(--light);
+        }
+
+        .animated {
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--light-gray);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحة Login -->
+    <div id="login-page" class="login-container">
+        <div class="login-card egypt-theme">
+            <div class="login-header">
+                <h1>عيادة الحكمة الطبية</h1>
+                <p>نظام إدارة العيادة</p>
+            </div>
+            <div class="login-body">
+                <div class="form-group">
+                    <label class="form-label" for="username">اسم المستخدم</label>
+                    <input type="text" id="username" class="form-control" placeholder="ادخل اسم المستخدم">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">كلمة المرور</label>
+                    <input type="password" id="password" class="form-control" placeholder="ادخل كلمة المرور">
+                </div>
+                <button id="login-btn" class="btn btn-primary" style="width: 100%;">دخول</button>
+            </div>
+            <div class="login-footer">
+                <p>نظام تجريبي - لا يتطلب تسجيل دخول حقيقي</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="app" class="app-container d-none">
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="nav-link active" data-page="dashboard"><i class="fas fa-chart-line"></i> لوحة التحكم</a></li>
+                <li><a href="#patients" class="nav-link" data-page="patients"><i class="fas fa-user-injured"></i> إدارة المرضى</a></li>
+                <li><a href="#appointments" class="nav-link" data-page="appointments"><i class="fas fa-calendar-check"></i> المواعيد</a></li>
+                <li><a href="#doctors" class="nav-link" data-page="doctors"><i class="fas fa-user-md"></i> الأطباء</a></li>
+                <li><a href="#billing" class="nav-link" data-page="billing"><i class="fas fa-file-invoice-dollar"></i> الفواتير</a></li>
+                <li><a href="#reports" class="nav-link" data-page="reports"><i class="fas fa-chart-pie"></i> التقارير</a></li>
+                <li><a href="#settings" class="nav-link" data-page="settings"><i class="fas fa-cog"></i> الإعدادات</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a></li>
+            </ul>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- الهيدر -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="بحث...">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="notification-container">
+                        <button class="theme-toggle"><i class="fas fa-bell"></i></button>
+                        <span class="notification-badge">3</span>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-header">الإشعارات</div>
+                            <div class="dropdown-item">
+                                <div>موعد جديد مع أحمد السيد</div>
+                                <small>منذ 10 دقائق</small>
+                            </div>
+                            <div class="dropdown-item">
+                                <div>فاتورة جديدة تحتاج مراجعة</div>
+                                <small>منذ 30 دقيقة</small>
+                            </div>
+                            <div class="dropdown-item">
+                                <div>تذكير بموعد غداً مع محمد علي</div>
+                                <small>منذ ساعة</small>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="theme-toggle"><i class="fas fa-moon"></i></button>
+                    <div class="user-profile">
+                        <div class="user-avatar">د.م</div>
+                        <span>د. محمد أحمد</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- صفحة Dashboard -->
+            <div id="dashboard" class="page-content active">
+                <div class="page-title">
+                    <h2>لوحة التحكم</h2>
+                    <p>تاريخ اليوم: <span id="current-date"></span></p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--primary);"><i class="fas fa-user-injured"></i></div>
+                        <div class="stat-info">
+                            <h4 id="patients-count">24</h4>
+                            <p>المرضى اليوم</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--success);"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-info">
+                            <h4 id="appointments-count">18</h4>
+                            <p>المواعيد</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--warning);"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="stat-info">
+                            <h4 id="revenue-amount">3,845 ج.م</h4>
+                            <p>الإيرادات</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--info);"><i class="fas fa-user-md"></i></div>
+                        <div class="stat-info">
+                            <h4 id="doctors-count">5</h4>
+                            <p>الأطباء المتاحين</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>المواعيد القادمة</h3>
+                        <button class="btn btn-primary" id="add-appointment-btn">إضافة موعد</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="appointments-table">
+                                <thead>
+                                    <tr>
+                                        <th>المريض</th>
+                                        <th>الطبيب</th>
+                                        <th>الوقت</th>
+                                        <th>الحالة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- سيتم ملء الجدول ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>المرضى الحديثين</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="patients-table">
+                                <thead>
+                                    <tr>
+                                        <th>الكود</th>
+                                        <th>الاسم</th>
+                                        <th>العمر</th>
+                                        <th>آخر زيارة</th>
+                                        <th>الحالة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- سيتم ملء الجدول ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صفحات أخرى -->
+            <div id="patients" class="page-content">
+                <div class="page-title">
+                    <h2>إدارة المرضى</h2>
+                    <button class="btn btn-primary" id="add-patient-btn">إضافة مريض جديد</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>جميع المرضى</h3>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="ابحث عن مريض..." id="patient-search">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="all-patients-table">
+                                <thead>
+                                    <tr>
+                                        <th>الكود</th>
+                                        <th>الاسم</th>
+                                        <th>الهاتف</th>
+                                        <th>البريد الإلكتروني</th>
+                                        <th>آخر زيارة</th>
+                                        <th>الحالة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- سيتم ملء الجدول ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صفحات أخرى سيتم تنفيذها بنفس الطريقة -->
+            <!-- ... -->
+
+        </main>
+    </div>
+
+    <!-- Modal إضافة مريض -->
+    <div class="modal-backdrop" id="patient-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مريض جديد</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="patient-form">
+                    <div class="form-group">
+                        <label class="form-label" for="patient-name">الاسم بالكامل</label>
+                        <input type="text" id="patient-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-dob">تاريخ الميلاد</label>
+                        <input type="date" id="patient-dob" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-phone">رقم الهاتف</label>
+                        <input type="tel" id="patient-phone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-email">البريد الإلكتروني</label>
+                        <input type="email" id="patient-email" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-address">العنوان</label>
+                        <textarea id="patient-address" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-medical-history">التاريخ المرضي</label>
+                        <textarea id="patient-medical-history" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">إلغاء</button>
+                <button class="btn btn-primary" id="save-patient">حفظ المريض</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal إضافة موعد -->
+    <div class="modal-backdrop" id="appointment-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">حجز موعد</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="appointment-form">
+                    <div class="form-group">
+                        <label class="form-label" for="appointment-patient">المريض</label>
+                        <select id="appointment-patient" class="form-control" required>
+                            <option value="">اختر المريض</option>
+                            <!-- سيتم ملء الخيارات ديناميكياً -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="appointment-doctor">الطبيب</label>
+                        <select id="appointment-doctor" class="form-control" required>
+                            <option value="">اختر الطبيب</option>
+                            <!-- سيتم ملء الخيارات ديناميكياً -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="appointment-date">التاريخ</label>
+                        <input type="date" id="appointment-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="appointment-time">الوقت</label>
+                        <input type="time" id="appointment-time" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="appointment-reason">سبب الزيارة</label>
+                        <textarea id="appointment-reason" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">إلغاء</button>
+                <button class="btn btn-primary" id="save-appointment">حجز الموعد</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // البيانات الافتراضية للتطبيق
+        const appData = {
+            patients: [
+                { id: 1, code: "P1001", name: "رضوان السيد", phone: "0123456789", email: "redwan@example.com", dob: "1978-05-12", lastVisit: "2023-06-12", status: "active" },
+                { id: 2, code: "P1002", name: "جيهان محمد", phone: "0109876543", email: "jehan@example.com", dob: "1991-08-23", lastVisit: "2023-06-11", status: "active" },
+                { id: 3, code: "P1003", name: "طارق حسين", phone: "0114567890", email: "tarek@example.com", dob: "1985-02-17", lastVisit: "2023-06-05", status: "inactive" }
+            ],
+            doctors: [
+                { id: 1, code: "D101", name: "د. أحمد سمير", specialization: "أمراض القلب", contact: "ahmed.samir@clinic.com", status: "available" },
+                { id: 2, code: "D102", name: "د. منى علي", specialization: "طب الأطفال", contact: "mona.ali@clinic.com", status: "available" },
+                { id: 3, code: "D103", name: "د. خالد مصطفى", specialization: "الجراحة العامة", contact: "khaled.mostafa@clinic.com", status: "available" }
+            ],
+            appointments: [
+                { id: 1, patientId: 1, doctorId: 1, date: "2023-06-15", time: "10:00", reason: "كشف دوري", status: "confirmed" },
+                { id: 2, patientId: 2, doctorId: 2, date: "2023-06-15", time: "11:30", reason: "استشارة طبية", status: "pending" },
+                { id: 3, patientId: 3, doctorId: 3, date: "2023-06-16", time: "13:15", reason: "مراجعة عملية", status: "confirmed" }
+            ],
+            bills: [
+                { id: 1, patientId: 1, date: "2023-06-12", amount: 250, status: "paid" },
+                { id: 2, patientId: 2, date: "2023-06-11", amount: 180, status: "unpaid" }
+            ]
+        };
+
+        // عناصر DOM
+        const loginPage = document.getElementById('login-page');
+        const app = document.getElementById('app');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+        const header = document.querySelector('.header');
+        const themeToggle = document.querySelector('.theme-toggle');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pageContents = document.querySelectorAll('.page-content');
+        const currentDateEl = document.getElementById('current-date');
+        
+        // عناصر Modal
+        const patientModal = document.getElementById('patient-modal');
+        const appointmentModal = document.getElementById('appointment-modal');
+        const addPatientBtn = document.getElementById('add-patient-btn');
+        const addAppointmentBtn = document.getElementById('add-appointment-btn');
+        const addAppointmentPageBtn = document.getElementById('add-appointment-page-btn');
+        const modalCloseBtns = document.querySelectorAll('.modal-close');
+        const savePatientBtn = document.getElementById('save-patient');
+        const saveAppointmentBtn = document.getElementById('save-appointment');
+
+        // تهيئة التاريخ الحالي
+        const today = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        currentDateEl.textContent = today.toLocaleDateString('ar-EG', options);
+
+        // وظيفة Login
+        loginBtn.addEventListener('click', () => {
+            loginPage.classList.add('d-none');
+            app.classList.remove('d-none');
+            loadDashboardData();
+            loadPatientsData();
+        });
+
+        // وظيفة Logout
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            app.classList.add('d-none');
+            loginPage.classList.remove('d-none');
+        });
+
+        // تبديل الشريط الجانبي على الجوال
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            header.classList.toggle('expanded');
+        });
+
+        // تبديل الوضع الليلي
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+
+        // التنقل بين الصفحات
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // إزالة الصفة النشطة من جميع الروابط
+                navLinks.forEach(l => l.classList.remove('active'));
+                
+                // إضافة الصفة النشطة للرابط المختار
+                link.classList.add('active');
+                
+                // إخفاء جميع محتويات الصفحات
+                pageContents.forEach(page => page.classList.remove('active'));
+                
+                // إظهار الصفحة المختارة
+                const pageId = link.getAttribute('data-page');
+                document.getElementById(pageId).classList.add('active');
+                
+                // تحميل البيانات الخاصة بالصفحة
+                if (pageId === 'patients') {
+                    loadPatientsData();
+                } else if (pageId === 'appointments') {
+                    loadAppointmentsData();
+                } else if (pageId === 'doctors') {
+                    loadDoctorsData();
+                } else if (pageId === 'billing') {
+                    loadBillingData();
+                }
+            });
+        });
+
+        // وظائف Modal
+        function openModal(modal) {
+            modal.classList.add('show');
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove('show');
+        }
+
+        // فتح Modals
+        addPatientBtn.addEventListener('click', () => {
+            openModal(patientModal);
+        });
+        
+        addAppointmentBtn.addEventListener('click', () => {
+            // ملء قائمة المرضى والأطباء في نموذج الموعد
+            const patientSelect = document.getElementById('appointment-patient');
+            const doctorSelect = document.getElementById('appointment-doctor');
+            
+            patientSelect.innerHTML = '<option value="">اختر المريض</option>';
+            doctorSelect.innerHTML = '<option value="">اختر الطبيب</option>';
+            
+            appData.patients.forEach(patient => {
+                const option = document.createElement('option');
+                option.value = patient.id;
+                option.textContent = `${patient.name} (${patient.code})`;
+                patientSelect.appendChild(option);
+            });
+            
+            appData.doctors.forEach(doctor => {
+                const option = document.createElement('option');
+                option.value = doctor.id;
+                option.textContent = `${doctor.name} - ${doctor.specialization}`;
+                doctorSelect.appendChild(option);
+            });
+            
+            openModal(appointmentModal);
+        });
+
+        // إغلاق Modals
+        modalCloseBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const modal = btn.closest('.modal-backdrop');
+                closeModal(modal);
+            });
+        });
+
+        // حفظ المريض
+        savePatientBtn.addEventListener('click', () => {
+            const name = document.getElementById('patient-name').value;
+            const dob = document.getElementById('patient-dob').value;
+            const phone = document.getElementById('patient-phone').value;
+            const email = document.getElementById('patient-email').value;
+            
+            if (name && dob && phone) {
+                const newPatient = {
+                    id: appData.patients.length + 1,
+                    code: `P${1000 + appData.patients.length + 1}`,
+                    name,
+                    phone,
+                    email,
+                    dob,
+                    lastVisit: new Date().toISOString().split('T')[0],
+                    status: "active"
+                };
+                
+                appData.patients.push(newPatient);
+                alert('تم حفظ بيانات المريض بنجاح!');
+                closeModal(patientModal);
+                document.getElementById('patient-form').reset();
+                
+                // تحديث الجداول
+                loadDashboardData();
+                loadPatientsData();
+            } else {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+            }
+        });
+
+        // حفظ الموعد
+        saveAppointmentBtn.addEventListener('click', () => {
+            const patientId = parseInt(document.getElementById('appointment-patient').value);
+            const doctorId = parseInt(document.getElementById('appointment-doctor').value);
+            const date = document.getElementById('appointment-date').value;
+            const time = document.getElementById('appointment-time').value;
+            const reason = document.getElementById('appointment-reason').value;
+            
+            if (patientId && doctorId && date && time) {
+                const newAppointment = {
+                    id: appData.appointments.length + 1,
+                    patientId,
+                    doctorId,
+                    date,
+                    time,
+                    reason,
+                    status: "confirmed"
+                };
+                
+                appData.appointments.push(newAppointment);
+                alert('تم حجز الموعد بنجاح!');
+                closeModal(appointmentModal);
+                document.getElementById('appointment-form').reset();
+                
+                // تحديث الجداول
+                loadDashboardData();
+            } else {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+            }
+        });
+
+        // إغلاق Modal عند النقر خارجها
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) {
+                    closeModal(backdrop);
+                }
+            });
+        });
+
+        // تحميل بيانات لوحة التحكم
+        function loadDashboardData() {
+            // تحديث الإحصائيات
+            document.getElementById('patients-count').textContent = appData.patients.length;
+            document.getElementById('appointments-count').textContent = appData.appointments.length;
+            
+            const totalRevenue = appData.bills.reduce((sum, bill) => sum + bill.amount, 0);
+            document.getElementById('revenue-amount').textContent = `${totalRevenue} ج.م`;
+            
+            document.getElementById('doctors-count').textContent = appData.doctors.length;
+            
+            // تحديث جدول المواعيد
+            const appointmentsTable = document.getElementById('appointments-table').querySelector('tbody');
+            appointmentsTable.innerHTML = '';
+            
+            appData.appointments.slice(0, 5).forEach(appointment => {
+                const patient = appData.patients.find(p => p.id === appointment.patientId);
+                const doctor = appData.doctors.find(d => d.id === appointment.doctorId);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient ? patient.name : 'غير معروف'}</td>
+                    <td>${doctor ? doctor.name : 'غير معروف'}</td>
+                    <td>${appointment.time}</td>
+                    <td><span class="badge ${appointment.status === 'confirmed' ? 'badge-success' : 'badge-warning'}">${appointment.status === 'confirmed' ? 'مؤكد' : 'قيد الانتظار'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary edit-appointment" data-id="${appointment.id}">تعديل</button>
+                        <button class="btn btn-sm btn-danger cancel-appointment" data-id="${appointment.id}">إلغاء</button>
+                    </td>
+                `;
+                
+                appointmentsTable.appendChild(row);
+            });
+            
+            // تحديث جدول المرضى
+            const patientsTable = document.getElementById('patients-table').querySelector('tbody');
+            patientsTable.innerHTML = '';
+            
+            appData.patients.slice(0, 5).forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.code}</td>
+                    <td>${patient.name}</td>
+                    <td>${calculateAge(patient.dob)}</td>
+                    <td>${patient.lastVisit}</td>
+                    <td><span class="badge ${patient.status === 'active' ? 'badge-success' : 'badge-warning'}">${patient.status === 'active' ? 'نشط' : 'غير نشط'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary view-patient" data-id="${patient.id}">عرض</button>
+                        <button class="btn btn-sm btn-warning edit-patient" data-id="${patient.id}">تعديل</button>
+                    </td>
+                `;
+                
+                patientsTable.appendChild(row);
+            });
+            
+            // إضافة معالجات الأحداث للأزرار
+            attachEventHandlers();
+        }
+        
+        // تحميل بيانات المرضى
+        function loadPatientsData() {
+            const patientsTable = document.getElementById('all-patients-table').querySelector('tbody');
+            patientsTable.innerHTML = '';
+            
+            appData.patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.code}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.phone}</td>
+                    <td>${patient.email}</td>
+                    <td>${patient.lastVisit}</td>
+                    <td><span class="badge ${patient.status === 'active' ? 'badge-success' : 'badge-warning'}">${patient.status === 'active' ? 'نشط' : 'غير نشط'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary view-patient" data-id="${patient.id}">عرض</button>
+                        <button class="btn btn-sm btn-warning edit-patient" data-id="${patient.id}">تعديل</button>
+                        <button class="btn btn-sm btn-danger delete-patient" data-id="${patient.id}">حذف</button>
+                    </td>
+                `;
+                
+                patientsTable.appendChild(row);
+            });
+            
+            // إضافة معالجات الأحداث للأزرار
+            attachEventHandlers();
+        }
+        
+        // إرفاق معالجات الأحداث
+        function attachEventHandlers() {
+            // معالجات أزرار المرضى
+            document.querySelectorAll('.view-patient').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const patientId = parseInt(btn.getAttribute('data-id'));
+                    viewPatient(patientId);
+                });
+            });
+            
+            document.querySelectorAll('.edit-patient').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const patientId = parseInt(btn.getAttribute('data-id'));
+                    editPatient(patientId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-patient').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const patientId = parseInt(btn.getAttribute('data-id'));
+                    deletePatient(patientId);
+                });
+            });
+            
+            // معالجات أزرار المواعيد
+            document.querySelectorAll('.edit-appointment').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const appointmentId = parseInt(btn.getAttribute('data-id'));
+                    editAppointment(appointmentId);
+                });
+            });
+            
+            document.querySelectorAll('.cancel-appointment').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const appointmentId = parseInt(btn.getAttribute('data-id'));
+                    cancelAppointment(appointmentId);
+                });
+            });
+        }
+        
+        // وظائف إضافية
+        function calculateAge(dob) {
+            const birthDate = new Date(dob);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            return age;
+        }
+        
+        function viewPatient(patientId) {
+            const patient = appData.patients.find(p => p.id === patientId);
+            if (patient) {
+                alert(`عرض بيانات المريض: ${patient.name}\nالهاتف: ${patient.phone}\nالبريد الإلكتروني: ${patient.email}`);
+            }
+        }
+        
+        function editPatient(patientId) {
+            const patient = appData.patients.find(p => p.id === patientId);
+            if (patient) {
+                document.getElementById('patient-name').value = patient.name;
+                document.getElementById('patient-dob').value = patient.dob;
+                document.getElementById('patient-phone').value = patient.phone;
+                document.getElementById('patient-email').value = patient.email;
+                
+                openModal(patientModal);
+                
+                // تغيير نص الزر إلى "تحديث"
+                savePatientBtn.textContent = 'تحديث المريض';
+                
+                // إزالة معالج الأحداث القديم وإضافة جديد
+                savePatientBtn.replaceWith(savePatientBtn.cloneNode(true));
+                const newSaveBtn = document.getElementById('save-patient');
+                newSaveBtn.addEventListener('click', () => updatePatient(patientId));
+            }
+        }
+        
+        function updatePatient(patientId) {
+            const name = document.getElementById('patient-name').value;
+            const dob = document.getElementById('patient-dob').value;
+            const phone = document.getElementById('patient-phone').value;
+            const email = document.getElementById('patient-email').value;
+            
+            if (name && dob && phone) {
+                const patientIndex = appData.patients.findIndex(p => p.id === patientId);
+                if (patientIndex !== -1) {
+                    appData.patients[patientIndex].name = name;
+                    appData.patients[patientIndex].dob = dob;
+                    appData.patients[patientIndex].phone = phone;
+                    appData.patients[patientIndex].email = email;
+                    
+                    alert('تم تحديث بيانات المريض بنجاح!');
+                    closeModal(patientModal);
+                    document.getElementById('patient-form').reset();
+                    
+                    // إعادة تعيين نص الزر إلى "حفظ"
+                    savePatientBtn.textContent = 'حفظ المريض';
+                    
+                    // تحديث الجداول
+                    loadDashboardData();
+                    loadPatientsData();
+                }
+            } else {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+            }
+        }
+        
+        function deletePatient(patientId) {
+            if (confirm('هل أنت متأكد من حذف هذا المريض؟')) {
+                appData.patients = appData.patients.filter(p => p.id !== patientId);
+                alert('تم حذف المريض بنجاح');
+                loadDashboardData();
+                loadPatientsData();
+            }
+        }
+        
+        function editAppointment(appointmentId) {
+            alert(`تعديل الموعد رقم: ${appointmentId}`);
+        }
+        
+        function cancelAppointment(appointmentId) {
+            if (confirm('هل أنت متأكد من إلغاء هذا الموعد؟')) {
+                const appointmentIndex = appData.appointments.findIndex(a => a.id === appointmentId);
+                if (appointmentIndex !== -1) {
+                    appData.appointments[appointmentIndex].status = 'cancelled';
+                    alert('تم إلغاء الموعد بنجاح');
+                    loadDashboardData();
+                }
+            }
+        }
+
+        // تهيئة التطبيق
+        function initApp() {
+            // إضافة معالجات الأحداث للإشعارات
+            const notificationBtn = document.querySelector('.notification-container');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            
+            notificationBtn.addEventListener('click', () => {
+                dropdownMenu.classList.toggle('show');
+            });
+            
+            // إغلاق القائمة المنسدلة عند النقر خارجها
+            document.addEventListener('click', (e) => {
+                if (!notificationBtn.contains(e.target)) {
+                    dropdownMenu.classList.remove('show');
+                }
+            });
+            
+            // تعيين الحد الأدنى لتاريخ الموعد إلى اليوم
+            const appointmentDate = document.getElementById('appointment-date');
+            const today = new Date().toISOString().split('T')[0];
+            appointmentDate.min = today;
+        }
+
+        // تشغيل التهيئة عند تحميل الصفحة
+        window.onload = initApp;
+    </script>
+</body>
+</html>
